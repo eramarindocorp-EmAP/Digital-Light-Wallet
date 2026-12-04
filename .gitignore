@@ -1,0 +1,11 @@
+node_modules/
+npm-debug.log*
+.env
+.env.*
+!.env.example
+.clasprc.json
+.clasp.json
+.vercel
+.DS_Store
+Thumbs.db
+digital-light-wallet.zip

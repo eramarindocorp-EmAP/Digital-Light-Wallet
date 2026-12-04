@@ -1,0 +1,10 @@
+{
+  "name": "Digital Light Wallet",
+  "short_name": "Light Wallet",
+  "description": "Pencatatan keuangan pribadi yang sederhana, aman, dan teratur.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f8",
+  "theme_color": "#102b3f",
+  "icons": []
+}

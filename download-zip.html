@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Digital Light Wallet — ZIP Builder</title>
+<style>
+:root{--navy:#102b3f;--gold:#e6b85c;--paper:#f4f7f8;--ink:#203744;--muted:#71828c}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}.card{width:min(100%,620px);background:#fff;border:1px solid #e4eaed;border-radius:18px;padding:32px;box-shadow:0 18px 55px rgba(16,43,63,.08)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.mark{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#f2d58d,#d9a844);display:grid;place-items:center;color:var(--navy);font-weight:900}.brand strong{display:block}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}.eyebrow{color:#a27c37;font-size:10px;letter-spacing:1.6px;font-weight:800;margin:0 0 9px}h1{font-size:25px;letter-spacing:-.7px;line-height:1.2;margin:0 0 10px}p{color:var(--muted);font-size:12px}.drop{border:1px dashed #bac8ce;background:#f9fbfb;border-radius:12px;padding:22px;margin:22px 0;text-align:center}.drop input{display:block;margin:13px auto 0;max-width:100%;font-size:11px}.button{border:0;background:var(--navy);color:white;border-radius:9px;padding:13px 18px;font-weight:700;font-size:12px;width:100%;cursor:pointer}.button:disabled{opacity:.45;cursor:not-allowed}.button span{color:var(--gold)}.status{font-size:11px;margin-top:14px;padding:10px 12px;border-radius:8px;background:#f1f5f6;color:#5c6f79;min-height:38px}.note{font-size:10px;line-height:1.6;margin-top:18px}.note strong{color:#425761}.filecount{font-size:11px;color:#657680;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><span class="mark">DL</span><span><strong>Digital Light Wallet</strong><small>PORTABLE ZIP BUILDER</small></span></div>
+  <p class="eyebrow">PROJECT PACKAGER</p>
+  <h1>Buat arsip proyek lengkap.</h1>
+  <p>Pilih folder utama Digital Light Wallet. Browser akan mengemas file proyek menjadi satu arsip ZIP tanpa memasang aplikasi kompresi tambahan.</p>
+  <div class="drop"><strong>Pilih folder proyek</strong><p>Gunakan folder yang berisi index.html, Code.gs, package.json, dan file proyek lainnya.</p><input id="folder" type="file" webkitdirectory directory multiple></div>
+  <div class="filecount" id="filecount">Belum ada folder yang dipilih.</div>
+  <button class="button" id="download" disabled><span>↓</span> Unduh ZIP Lengkap</button>
+  <div class="status" id="status" role="status">Menunggu folder proyek dipilih.</div>
+  <p class="note"><strong>Keamanan:</strong> file .env, .env.local, .clasprc.json, .clasp.json, node_modules, .git, .vercel, dan arsip ZIP lama tidak akan dimasukkan.</p>
+</div>
+<script>
+(() => {
+  const input = document.getElementById('folder');
+  const button = document.getElementById('download');
+  const status = document.getElementById('status');
+  const count = document.getElementById('filecount');
+  const excludedDirs = new Set(['node_modules','.git','.vercel','.next','coverage']);
+  const excludedFiles = new Set(['.env','.env.local','.clasp.json','.clasprc.json','digital-light-wallet.zip']);
+  let chosenFiles = [];
+  const crcTable = new Uint32Array(256);
+  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);crcTable[n]=c>>>0;}
+  function crc32(bytes){let crc=0xFFFFFFFF;for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);return (crc^0xFFFFFFFF)>>>0;}
+  function dosDate(date){const year=Math.max(1980,date.getFullYear());return {time:(date.getHours()<<11)|(date.getMinutes()<<5)|Math.floor(date.getSeconds()/2),date:((year-1980)<<9)|((date.getMonth()+1)<<5)|date.getDate()};}
+  function u16(value){const b=new Uint8Array(2);new DataView(b.buffer).setUint16(0,value,true);return b;}
+  function u32(value){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,value,true);return b;}
+  function concat(parts){const total=parts.reduce((sum,p)=>sum+p.length,0);const out=new Uint8Array(total);let offset=0;for(const part of parts){out.set(part,offset);offset+=part.length;}return out;}
+  function zip(files){const encoder=new TextEncoder(),locals=[],centrals=[];let offset=0;const stamp=dosDate(new Date());
+    for(const file of files){const name=encoder.encode(file.name);const data=file.bytes;const crc=crc32(data);
+      const local=concat([u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(stamp.time),u16(stamp.date),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),name,data]);locals.push(local);
+      const central=concat([u32(0x02014b50),u16(0x0314),u16(20),u16(0x0800),u16(0),u16(stamp.time),u16(stamp.date),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset),name]);centrals.push(central);offset+=local.length;
+    }
+    const directory=concat(centrals);const end=concat([u32(0x06054b50),u16(0),u16(0),u16(files.length),u16(files.length),u32(directory.length),u32(offset),u16(0)]);return new Blob([...locals,directory,end],{type:'application/zip'});
+  }
+  function excluded(file){const path=(file.webkitRelativePath||file.name).replace(/\\/g,'/');const parts=path.split('/');if(parts.some((part)=>excludedDirs.has(part)))return true;const base=parts[parts.length-1];if(excludedFiles.has(base))return true;if(/^\.env\.(?!example$)/.test(base))return true;return false;}
+  input.addEventListener('change',()=>{const all=Array.from(input.files||[]);chosenFiles=all.filter((file)=>!excluded(file));button.disabled=chosenFiles.length===0;count.textContent=`${chosenFiles.length} file siap dikemas (${all.length-chosenFiles.length} file/folder sensitif atau hasil build dikecualikan).`;status.textContent=chosenFiles.length?'Folder siap. Klik tombol untuk membuat ZIP.':'Tidak ditemukan file yang dapat dikemas.';});
+  button.addEventListener('click',async()=>{if(!chosenFiles.length)return;button.disabled=true;status.textContent='Membaca file dan membuat arsip ZIP...';try{const files=[];for(const file of chosenFiles){const relative=(file.webkitRelativePath||file.name).split('/').slice(1).join('/')||file.name;files.push({name:relative,bytes:new Uint8Array(await file.arrayBuffer())});}files.sort((a,b)=>a.name.localeCompare(b.name));const blob=zip(files);const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='digital-light-wallet.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);status.textContent=`Selesai. ${files.length} file dikemas; ukuran ${(blob.size/1024).toFixed(1)} KB.`;}catch(error){status.textContent='Gagal membuat ZIP: '+(error.message||'kesalahan tidak diketahui');}finally{button.disabled=chosenFiles.length===0;}});
+})();
+</script>
+</body>
+</html>

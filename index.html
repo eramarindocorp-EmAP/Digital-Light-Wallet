@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102b3f">
+  <meta name="description" content="Digital Light Wallet — pencatatan keuangan pribadi yang sederhana, aman, dan teratur.">
+  <title>Digital Light Wallet</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23102b3f'/%3E%3Cpath d='M23 30h50a8 8 0 0 1 8 8v6H31a11 11 0 0 0 0 22h50v-7a8 8 0 0 1-8 8H23a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8' fill='%23e6b85c'/%3E%3Ccircle cx='68' cy='55' r='4' fill='%23102b3f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <div class="auth-screen" id="auth-screen" hidden>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <span class="brand-mark auth-mark">DL</span>
+      <p class="eyebrow">PRIVATE FINANCIAL WORKSPACE</p>
+      <h1 id="auth-title">Digital Light Wallet</h1>
+      <p class="auth-copy">Masukkan password untuk membuka ruang keuangan pribadi Anda.</p>
+      <form id="login-form">
+        <label for="login-password">Password akses</label>
+        <input id="login-password" type="password" autocomplete="current-password" minlength="16" placeholder="Masukkan password" required>
+        <button class="primary-button auth-submit" type="submit" id="login-button">Masuk ke wallet</button>
+        <p class="auth-error" id="login-error" role="alert"></p>
+      </form>
+      <p class="auth-foot">Sesi login berlaku selama 8 jam pada perangkat ini.</p>
+    </section>
+  </div>
+  <div class="app-shell" id="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" aria-label="Digital Light Wallet beranda">
+        <span class="brand-mark">DL</span>
+        <span><strong>Digital Light</strong><small>WALLET</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Navigasi utama">
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Ikhtisar</a>
+        <a class="nav-link" href="#transactions"><span class="nav-icon">⇄</span> Transaksi</a>
+        <button class="nav-link" type="button" data-action="open-settings"><span class="nav-icon">⚙</span> Pengaturan</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="privacy-icon">◆</span><div><strong>Keuangan lebih tertata</strong><p>Catat, pantau, dan evaluasi dengan bijak.</p></div></div>
+        <div class="sidebar-version">DIGITAL LIGHT WALLET <span>v2.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-area" id="overview">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark small">DL</span><strong>Digital Light Wallet</strong></div>
+        <div class="breadcrumb"><span>Workspace</span><span class="crumb-sep">/</span><strong>Ikhtisar</strong></div>
+        <div class="top-actions">
+          <div class="connection-pill" id="connection-pill"><span class="status-dot"></span><span id="connection-label">Mode lokal</span></div>
+          <button class="icon-button" type="button" data-action="toggle-theme" aria-label="Ubah tema" title="Ubah tema">☼</button>
+          <button class="primary-button top-add" type="button" data-action="new-transaction"><span>＋</span> Tambah transaksi</button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="welcome-row">
+          <div><p class="eyebrow">PERSONAL FINANCE OVERVIEW</p><h1>Selamat datang kembali.</h1><p class="subheading">Pantau arus keuangan dan jaga setiap keputusan tetap terarah.</p></div>
+          <div class="today-chip"><span class="today-dot"></span><span id="today-label">Hari ini</span></div>
+        </section>
+
+        <section class="summary-grid" aria-label="Ringkasan keuangan">
+          <article class="summary-card balance-card"><div class="card-heading"><span>Total saldo</span><span class="metric-icon gold">◈</span></div><div class="metric-value" id="balance-value">Rp0</div><div class="metric-foot"><span class="foot-symbol">↗</span> Akumulasi pemasukan dan pengeluaran</div><div class="balance-glow"></div></article>
+          <article class="summary-card"><div class="card-heading"><span>Pemasukan bulan ini</span><span class="metric-icon green">↙</span></div><div class="metric-value" id="income-value">Rp0</div><div class="metric-foot">Dana masuk pada bulan berjalan</div></article>
+          <article class="summary-card"><div class="card-heading"><span>Pengeluaran bulan ini</span><span class="metric-icon red">↗</span></div><div class="metric-value" id="expense-value">Rp0</div><div class="metric-foot">Dana keluar pada bulan berjalan</div></article>
+          <article class="summary-card"><div class="card-heading"><span>Sisa anggaran</span><span class="metric-icon blue">◎</span></div><div class="metric-value" id="remaining-value">Rp0</div><div class="metric-foot" id="remaining-caption">Dari anggaran bulanan</div></article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><p class="eyebrow">CASH FLOW</p><h2>Arus kas bulanan</h2><p class="panel-subtitle">Perbandingan pemasukan dan pengeluaran enam bulan terakhir.</p></div><span class="panel-badge">6 bulan</span></div>
+            <div class="chart-legend"><span><i class="legend-dot income-dot"></i>Pemasukan</span><span><i class="legend-dot expense-dot"></i>Pengeluaran</span></div>
+            <div class="monthly-chart" id="monthly-chart" aria-label="Grafik arus kas enam bulan"></div>
+          </article>
+          <article class="panel budget-panel">
+            <div class="panel-heading"><div><p class="eyebrow">MONTHLY PLAN</p><h2>Anggaran bulanan</h2><p class="panel-subtitle">Jaga pengeluaran tetap terkendali.</p></div><button class="text-button" type="button" data-action="edit-budget">Ubah</button></div>
+            <div class="budget-amount"><strong id="budget-total">Rp5.000.000</strong><span>Target pengeluaran</span></div>
+            <div class="budget-track"><span id="budget-progress"></span></div>
+            <div class="budget-scale"><span id="budget-used">Rp0 digunakan</span><strong id="budget-percent">0%</strong></div>
+            <div class="budget-insight" id="budget-insight"><span class="insight-mark">✦</span><span>Mulai catat transaksi untuk melihat perkembangan anggaran Anda.</span></div>
+          </article>
+        </section>
+
+        <section class="panel recent-panel">
+          <div class="panel-heading recent-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Transaksi terbaru</h2><p class="panel-subtitle">Aktivitas keuangan yang baru dicatat.</p></div><a class="text-button" href="#transactions">Lihat semua <span>→</span></a></div>
+          <div class="transaction-list" id="recent-list"><div class="empty-state"><span class="empty-icon">↗</span><strong>Belum ada transaksi</strong><p>Transaksi yang Anda catat akan muncul di sini.</p></div></div>
+        </section>
+
+        <section class="panel all-transactions" id="transactions">
+          <div class="panel-heading transaction-heading"><div><p class="eyebrow">RECORDS</p><h2>Daftar transaksi</h2><p class="panel-subtitle">Kelola dan telusuri seluruh catatan keuangan.</p></div><div class="table-actions"><button class="secondary-button" type="button" data-action="export-csv">↓ <span>Ekspor CSV</span></button><button class="primary-button" type="button" data-action="new-transaction">＋ <span>Tambah transaksi</span></button></div></div>
+          <div class="filters"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Cari kategori atau keterangan..."></label><select id="type-filter" aria-label="Filter tipe"><option value="all">Semua tipe</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select><select id="month-filter" aria-label="Filter bulan"><option value="all">Semua tanggal</option></select></div>
+          <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>DESKRIPSI</th><th>KATEGORI</th><th>TIPE</th><th class="align-right">JUMLAH</th><th class="align-right">AKSI</th></tr></thead><tbody id="transaction-table"><tr><td colspan="6"><div class="table-empty">Belum ada data transaksi.</div></td></tr></tbody></table></div>
+          <div class="table-footer"><span id="transaction-count">0 transaksi</span><span>Data ditampilkan berdasarkan catatan yang tersedia.</span></div>
+        </section>
+
+        <footer class="page-footer"><span>© <span id="year-label"></span> Digital Light Wallet</span><span>Kelola dengan sadar. Rencanakan dengan bijak.</span></footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="transaction-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header"><div><p class="eyebrow">TRANSACTION RECORD</p><h2 id="modal-title">Tambah transaksi</h2></div><button class="icon-button close-button" type="button" data-action="close-transaction" aria-label="Tutup">×</button></div>
+      <form id="transaction-form">
+        <input type="hidden" id="transaction-id">
+        <div class="form-field"><label>Jenis transaksi</label><div class="type-choice"><label class="type-option income-option"><input type="radio" name="type" value="income" checked><span>↙ Pemasukan</span></label><label class="type-option expense-option"><input type="radio" name="type" value="expense"><span>↗ Pengeluaran</span></label></div></div>
+        <div class="form-grid"><div class="form-field"><label for="transaction-date">Tanggal</label><input id="transaction-date" type="date" required></div><div class="form-field"><label for="transaction-category">Kategori</label><select id="transaction-category" required></select></div></div>
+        <div class="form-field"><label for="transaction-amount">Jumlah (Rupiah)</label><div class="amount-input"><span>Rp</span><input id="transaction-amount" type="number" min="1" max="1000000000000" step="1" placeholder="0" required></div></div>
+        <div class="form-field"><label for="transaction-note">Keterangan <small>Opsional</small></label><textarea id="transaction-note" rows="3" maxlength="500" placeholder="Tambahkan keterangan transaksi..."></textarea></div>
+        <div class="modal-footer"><button class="secondary-button" type="button" data-action="close-transaction">Batal</button><button class="primary-button" type="submit" id="save-transaction-button">Simpan transaksi</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="settings-modal" hidden>
+    <section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-header"><div><p class="eyebrow">PREFERENCES</p><h2 id="settings-title">Pengaturan</h2></div><button class="icon-button close-button" type="button" data-action="close-settings" aria-label="Tutup">×</button></div>
+      <div class="settings-section" id="account-section" hidden><h3>Akses akun</h3><div class="settings-status"><span class="status-dot" style="background:#20a27d"></span><div><strong>Sesi terautentikasi</strong><p>Keluar setelah selesai menggunakan perangkat ini.</p></div><button class="secondary-button compact" type="button" data-action="logout">Keluar</button></div></div>
+      <div class="settings-section"><h3>Status koneksi</h3><div class="settings-status"><span class="status-dot" id="settings-status-dot"></span><div><strong id="settings-mode-title">Mode lokal</strong><p id="settings-mode-description">Data disimpan pada browser/perangkat ini.</p></div><button class="secondary-button compact" type="button" data-action="test-connection">Tes koneksi</button></div><p class="settings-help">Untuk sinkronisasi cloud, deploy backend Google Apps Script dan atur variabel <code>APPS_SCRIPT_URL</code> serta <code>DLW_API_SECRET</code> di Vercel. Secret disimpan di server, bukan di browser.</p></div>
+      <div class="settings-section"><h3>Anggaran bulanan</h3><form id="budget-form" class="budget-edit-form"><label class="sr-only" for="budget-input">Target anggaran bulanan</label><div class="amount-input"><span>Rp</span><input id="budget-input" type="number" min="0" max="1000000000000" step="1" required></div><button class="primary-button" type="submit">Simpan</button></form></div>
+      <div class="settings-section"><h3>Cadangan data</h3><p class="settings-help">Ekspor data dalam format JSON untuk membuat salinan cadangan, atau impor cadangan dari file JSON yang pernah diekspor.</p><div class="backup-actions"><button class="secondary-button" type="button" data-action="export-json">↓ Ekspor backup JSON</button><button class="secondary-button" type="button" data-action="import-json">↑ Impor backup JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div>
+      <div class="modal-footer settings-footer"><button class="secondary-button" type="button" data-action="close-settings">Tutup</button></div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
