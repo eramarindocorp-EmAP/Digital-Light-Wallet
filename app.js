@@ -9,7 +9,7 @@ const CATEGORIES = {
   expense: ['Makanan', 'Transportasi', 'Tempat tinggal', 'Tagihan', 'Belanja', 'Kesehatan', 'Pendidikan', 'Hiburan', 'Keluarga', 'Lainnya'],
 };
 
-const state = { transactions: [], budget: DEFAULT_BUDGET, mode: 'local', cloudConfigured: false, authenticated: false, busy: false };
+const state = { transactions: [], budget: DEFAULT_BUDGET, mode: 'local', cloudConfigured: false, authenticated: false, user: null, permissions: [], loginMode: 'legacy', busy: false };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 const money = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
@@ -88,29 +88,84 @@ function setConnectionMode(mode) {
   $('#settings-mode-title').textContent = mode === 'cloud' ? 'Terhubung ke cloud' : 'Mode lokal';
   $('#settings-mode-description').textContent = mode === 'cloud' ? 'Data tersimpan pada Google Sheets melalui backend aman.' : 'Data disimpan pada browser/perangkat ini.';
 }
+function can(permission) {
+  // Static/offline preview remains usable locally; authenticated cloud sessions are server-authorized.
+  if (!state.authenticated) return true;
+  return state.permissions.includes(permission);
+}
+function applyLoginMode() {
+  const individual = state.loginMode === 'individual';
+  $('#login-username-field').hidden = !individual;
+  $('#login-username').required = individual;
+  $('#auth-copy').textContent = individual
+    ? 'Masuk menggunakan User ID dan password individual yang diberikan oleh administrator.'
+    : 'Masukkan password akses untuk membuka ruang keuangan pribadi Anda.';
+}
+function applyPermissionUI() {
+  const user = state.user;
+  $('#account-section').hidden = !state.authenticated;
+  $('#account-chip').hidden = !state.authenticated || !user;
+  if (user) {
+    const initial = String(user.name || user.username || 'U').trim().charAt(0).toUpperCase();
+    $('.account-avatar').textContent = initial || 'U';
+    $('#account-name').textContent = user.name || user.username || 'User';
+    $('#account-role').textContent = user.roleLabel || user.role || 'Role';
+    $('#settings-account-name').textContent = user.name || user.username || 'Sesi terautentikasi';
+    $('#settings-account-role').textContent = (user.roleLabel || user.role || 'Role') + ' · ' + (user.username || '');
+    const notes = {
+      FINANCE_MAKER: 'Dapat membuat dan memperbarui transaksi. Penghapusan dan perubahan anggaran tidak diizinkan.',
+      FINANCE_CHECKER: 'Akses baca untuk pemeriksaan. Persetujuan transaksi Maker–Checker belum diaktifkan pada build v2.1.',
+      BUDGET_MANAGER: 'Dapat melihat transaksi dan mengelola anggaran bulanan.',
+      AUDITOR: 'Akses baca dan ekspor untuk kebutuhan pemeriksaan.',
+      VIEWER: 'Akses hanya untuk melihat ringkasan dan transaksi.',
+      ADMINISTRATOR: 'Akses administratif operasional. Pengelolaan daftar akun tetap dilakukan melalui konfigurasi Vercel.',
+      SYSTEM_OWNER: 'Pemilik sistem. Pengelolaan daftar akun dilakukan melalui konfigurasi Vercel.',
+    };
+    $('#account-permission-note').textContent = notes[user.role] || 'Hak akses dibatasi sesuai role akun.';
+  }
+  $('[data-permission]').forEach((element) => {
+    element.hidden = !can(element.dataset.permission);
+  });
+  $('#transaction-actions-header').hidden = !can('update') && !can('delete');
+}
 function showAuthScreen(message = '') {
   $('#app-shell').hidden = true;
   $('#auth-screen').hidden = false;
   $('#login-error').textContent = message;
-  if (!message.includes('belum dikonfigurasi')) $('#login-password').focus();
+  applyLoginMode();
+  if (!message.includes('belum dikonfigurasi')) {
+    if (state.loginMode === 'individual') $('#login-username').focus();
+    else $('#login-password').focus();
+  }
 }
 
 async function initialize() {
   try {
     const sessionResponse = await fetch('/api/session', { headers: { Accept: 'application/json' }, cache: 'no-store' });
     const sessionInfo = await sessionResponse.json();
+    state.loginMode = sessionInfo.loginMode || 'legacy';
     if (sessionInfo.loginRequired && !sessionInfo.authenticated) {
-      showAuthScreen(sessionInfo.message || 'Masukkan password untuk melanjutkan.');
+      state.authenticated = false;
+      state.user = null;
+      state.permissions = [];
+      showAuthScreen(sessionInfo.message || 'Silakan login untuk melanjutkan.');
       return;
     }
     state.authenticated = Boolean(sessionInfo.authenticated);
+    state.user = sessionInfo.user || null;
+    state.permissions = state.user && Array.isArray(state.user.permissions) ? state.user.permissions : [];
   } catch (_) {
     // Local static preview has no /api/session route and intentionally falls back to local-only mode.
     state.authenticated = false;
+    state.user = null;
+    state.permissions = [];
+    state.loginMode = 'legacy';
   }
+
   $('#auth-screen').hidden = true;
   $('#app-shell').hidden = false;
-  $('#account-section').hidden = !state.authenticated;
+  applyLoginMode();
+  applyPermissionUI();
   loadLocal();
   const theme = localStorage.getItem(THEME_KEY);
   if (theme === 'dark') document.body.classList.add('dark');
@@ -221,23 +276,33 @@ function renderTransactions() {
   const search = $('#search-input').value.trim().toLowerCase();
   const type = $('#type-filter').value;
   const month = $('#month-filter').value;
+  const canEdit = can('update');
+  const canDelete = can('delete');
+  const showActions = canEdit || canDelete;
+  $('#transaction-actions-header').hidden = !showActions;
   const filtered = sortedTransactions().filter((tx) => {
     const searchable = `${tx.category} ${tx.note || ''}`.toLowerCase();
-    return (!search || searchable.includes(search)) && (type === 'all' || tx.type === type) && (month === 'all' || monthKey(tx.date) === month);
+    return (!search || searchable.includes(searchable)) && (type === 'all' || tx.type === type) && (month === 'all' || monthKey(tx.date) === month);
   });
   $('#transaction-count').textContent = `${filtered.length} transaksi`;
   if (!filtered.length) {
-    $('#transaction-table').innerHTML = '<tr><td colspan="6"><div class="table-empty">Tidak ada transaksi yang sesuai.</div></td></tr>';
+    $('#transaction-table').innerHTML = `<tr><td colspan="${showActions ? 6 : 5}"><div class="table-empty">Tidak ada transaksi yang sesuai.</div></td></tr>`;
     return;
   }
-  $('#transaction-table').innerHTML = filtered.map((tx) => `
+  $('#transaction-table').innerHTML = filtered.map((tx) => {
+    const actions = [
+      canEdit ? `<button type="button" data-edit="${escapeHtml(tx.id)}" aria-label="Edit transaksi">Edit</button>` : '',
+      canDelete ? `<button type="button" data-delete="${escapeHtml(tx.id)}" aria-label="Hapus transaksi">Hapus</button>` : '',
+    ].filter(Boolean).join('');
+    return `
     <tr><td>${escapeHtml(formatDate(tx.date))}</td>
       <td><span class="table-description">${escapeHtml(tx.note || tx.category)}</span>${tx.note ? `<span class="table-note">${escapeHtml(tx.category)}</span>` : ''}</td>
       <td><span class="category-tag">${escapeHtml(tx.category)}</span></td>
       <td><span class="type-tag ${tx.type}">${tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran'}</span></td>
       <td class="align-right amount-cell">${tx.type === 'income' ? '+' : '−'} ${escapeHtml(formatMoney(tx.amount))}</td>
-      <td class="align-right"><div class="row-actions"><button type="button" data-edit="${escapeHtml(tx.id)}" aria-label="Edit transaksi">Edit</button><button type="button" data-delete="${escapeHtml(tx.id)}" aria-label="Hapus transaksi">Hapus</button></div></td>
-    </tr>`).join('');
+      ${showActions ? `<td class="align-right"><div class="row-actions">${actions || '—'}</div></td>` : ''}
+    </tr>`;
+  }).join('');
 }
 function populateCategories(type, selected = '') {
   const options = CATEGORIES[type] || CATEGORIES.expense;
@@ -245,6 +310,8 @@ function populateCategories(type, selected = '') {
   if (selected && !options.includes(selected)) $('#transaction-category').add(new Option(selected, selected, true, true));
 }
 function openTransaction(tx = null) {
+  if (tx && !can('update')) return showToast('Role Anda tidak diizinkan mengubah transaksi.');
+  if (!tx && !can('create')) return showToast('Role Anda tidak diizinkan membuat transaksi.');
   $('#transaction-form').reset();
   $('#transaction-id').value = tx ? tx.id : '';
   $('#transaction-modal').hidden = false;
@@ -263,7 +330,9 @@ function closeSettings() { $('#settings-modal').hidden = true; }
 async function logout() {
   try { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (_) {}
   state.authenticated = false;
-  showAuthScreen('Anda telah keluar. Masukkan password untuk login kembali.');
+  state.user = null;
+  state.permissions = [];
+  showAuthScreen('Anda telah keluar. Silakan login kembali.');
 }
 function makeId() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
 
@@ -281,6 +350,7 @@ async function submitTransaction(event) {
   };
   if (!isValidTransaction(tx) || tx.note.length > 500) return showToast('Periksa kembali tanggal, kategori, dan jumlah transaksi.');
   const isEdit = Boolean($('#transaction-id').value);
+  if (!can(isEdit ? 'update' : 'create')) return showToast('Role Anda tidak memiliki izin untuk menyimpan perubahan ini.');
   await withBusy(async () => {
     if (state.mode === 'cloud') {
       await api(isEdit ? 'update' : 'save', tx);
@@ -304,6 +374,7 @@ async function withBusy(task) {
   finally { state.busy = false; if (submit) submit.disabled = false; }
 }
 async function deleteTransaction(id) {
+  if (!can('delete')) return showToast('Role Anda tidak diizinkan menghapus transaksi.');
   const tx = state.transactions.find((item) => item.id === id);
   if (!tx || !window.confirm(`Hapus transaksi ${tx.category} sebesar ${formatMoney(tx.amount)}?`)) return;
   await withBusy(async () => {
@@ -316,6 +387,7 @@ async function deleteTransaction(id) {
 }
 async function saveBudget(event) {
   event.preventDefault();
+  if (!can('manageBudget')) return showToast('Role Anda tidak diizinkan mengubah anggaran.');
   const amount = Number($('#budget-input').value);
   if (!validBudget(amount)) return showToast('Nilai anggaran tidak valid.');
   await withBusy(async () => {
@@ -350,17 +422,20 @@ function downloadFile(filename, content, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function exportCsv() {
+  if (!can('export')) return showToast('Role Anda tidak diizinkan mengekspor data.');
   const rows = [['Tanggal', 'Tipe', 'Kategori', 'Jumlah', 'Keterangan'], ...sortedTransactions().map((tx) => [tx.date, tx.type === 'income' ? 'Pemasukan' : 'Pengeluaran', tx.category, tx.amount, tx.note || ''])];
   const csv = '\uFEFF' + rows.map((row) => row.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
   downloadFile(`digital-light-wallet-transaksi-${jakartaDate()}.csv`, csv, 'text/csv;charset=utf-8');
   showToast('File CSV berhasil disiapkan.');
 }
 function exportJson() {
+  if (!can('export')) return showToast('Role Anda tidak diizinkan membuat backup.');
   const backup = { application: 'Digital Light Wallet', version: 2, exportedAt: new Date().toISOString(), budget: state.budget, transactions: sortedTransactions() };
   downloadFile(`digital-light-wallet-backup-${jakartaDate()}.json`, JSON.stringify(backup, null, 2), 'application/json');
   showToast('Backup JSON berhasil disiapkan.');
 }
 async function importJson(file) {
+  if (!can('import')) return showToast('Role Anda tidak diizinkan mengimpor backup.');
   try {
     const parsed = JSON.parse(await file.text());
     if (!parsed || !Array.isArray(parsed.transactions) || parsed.transactions.length > 1000) throw new Error('Format backup tidak sesuai atau jumlah transaksi melebihi 1.000.');
@@ -393,16 +468,26 @@ $('#login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = $('#login-button');
   const password = $('#login-password').value;
+  const username = $('#login-username').value.trim();
+  if (state.loginMode === 'individual' && !username) {
+    $('#login-error').textContent = 'User ID wajib diisi.';
+    $('#login-username').focus();
+    return;
+  }
   button.disabled = true;
   $('#login-error').textContent = '';
+  const body = state.loginMode === 'individual' ? { username, password } : { password };
   try {
-    const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
+    const response = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const result = await response.json();
     if (!response.ok || !result.authenticated) throw new Error(result.message || 'Login gagal.');
     $('#login-password').value = '';
+    $('#login-username').value = '';
     state.authenticated = true;
+    state.user = result.user || null;
+    state.permissions = state.user && Array.isArray(state.user.permissions) ? state.user.permissions : [];
     await initialize();
-  } catch (error) { $('#login-error').textContent = error.message || 'Login gagal. Periksa password dan konfigurasi server.'; }
+  } catch (error) { $('#login-error').textContent = error.message || 'Login gagal. Periksa User ID, password, dan konfigurasi server.'; }
   finally { button.disabled = false; }
 });
 $('#budget-form').addEventListener('submit', saveBudget);
