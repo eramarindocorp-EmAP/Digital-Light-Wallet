@@ -133,11 +133,13 @@ The API checks the signed session role on the server before forwarding an operat
 
 1. Keep the v2.1 feature branch and Preview deployment separate from Production.
 2. Create one individual System Owner account first, using `npm run user:hash`.
-3. Set `DLW_USERS_JSON` and the existing `DLW_SESSION_SECRET` in the Vercel Preview environment. Keep `APPS_SCRIPT_URL` and `DLW_API_SECRET` server-side as before.
-4. Deploy the feature branch to Preview and verify login, logout, session expiry, all seven roles, and forbidden actions.
-5. Add the remaining accounts only after the System Owner login works. Set `active: false` to disable an account; remove or disable it in the registry and redeploy to revoke future logins.
-6. Run `npm test` and review the GitHub pull request before any Production merge.
-7. For Production cutover, configure the Production `DLW_USERS_JSON` value and verify at least one owner account before merging/deploying. Individual registry mode takes priority over the legacy shared password mode. If the registry is malformed, login fails closed.
+3. Create a **separate Preview Google Apps Script project and test spreadsheet**. Do not point Vercel Preview at the Production Apps Script Web App URL or Production spreadsheet: Preview CRUD tests could otherwise change real financial records. In the Preview Apps Script project, run `setupWallet()`, run `generateApiSecret()`, and deploy its own Web App.
+4. Set the Preview-only Vercel variables: `DLW_USERS_JSON`, `DLW_SESSION_SECRET`, `APPS_SCRIPT_URL` (the Preview Web App URL), and `DLW_API_SECRET` (the Preview Apps Script secret). Keep all secrets server-side.
+5. Link the local checkout to the existing Vercel project with `vercel link`, then deploy with `npm run sync -- --preview`. Do not use the Production deployment option for this test.
+6. Verify login, logout, session expiry, all seven roles, and forbidden actions against the test spreadsheet.
+7. Add the remaining accounts only after the System Owner login works. Set `active: false` to disable an account; remove or disable it in the registry and redeploy to revoke future logins.
+8. Run `npm test` and review the GitHub pull request before any Production merge.
+9. For Production cutover, configure the Production `DLW_USERS_JSON` value and verify at least one owner account before merging/deploying. Individual registry mode takes priority over the legacy shared password mode. If the registry is malformed, login fails closed.
 
 The legacy `DLW_ACCESS_PASSWORD` mode remains for transition compatibility only when `DLW_USERS_JSON` is not configured. It represents one shared SYSTEM_OWNER identity and does not provide individual accountability. Do not treat it as the target operating mode.
 
