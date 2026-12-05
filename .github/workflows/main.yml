@@ -40,4 +40,5 @@ jobs:
           node --check lib/auth.js
           node --check lib/permissions.js
           node --check scripts/hash-user-password.js
+          node --check sync.js
           node --check doctor.js
