@@ -205,11 +205,8 @@ test('password hash utility accepts PowerShell secure-input environment mode', (
     timeout: 15000,
   });
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /"username": "owner"/);
-  assert.match(result.stdout, /"role": "SYSTEM_OWNER"/);
-  assert.ok(result.stdout.includes('"passwordHash": "scrypt$16384$8$1
-  assert.equal(result.stdout.includes(fixturePassword), false);
-});
-));
+  assert.ok(result.stdout.includes('"username": "owner"'));
+  assert.ok(result.stdout.includes('"role": "SYSTEM_OWNER"'));
+  assert.ok(result.stdout.includes('"passwordHash": "scrypt$16384$8$1$'));
   assert.equal(result.stdout.includes(fixturePassword), false);
 });
