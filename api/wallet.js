@@ -1,7 +1,7 @@
 'use strict';
 
 /** Vercel serverless proxy. Identity and permission checks run before every data operation. */
-const { authConfig, getSession, isSameOrigin } = require('../lib/auth');
+const { authConfig, getSession, isSessionCurrent, isSameOrigin } = require('../lib/auth');
 const { hasPermission } = require('../lib/permissions');
 
 const ACTION_PERMISSION = Object.freeze({
@@ -18,7 +18,9 @@ module.exports = async function handler(req, res) {
   if (!auth.ready) return res.status(503).json({ status: 'error', message: 'Login aplikasi belum dikonfigurasi di Vercel.' });
 
   const session = getSession(req, auth.secret);
-  if (!session) return res.status(401).json({ status: 'error', message: 'Sesi tidak valid atau telah berakhir. Silakan login kembali.' });
+  if (!isSessionCurrent(session, auth)) {
+    return res.status(401).json({ status: 'error', message: 'Sesi tidak valid, akun dinonaktifkan, atau hak akses telah berubah. Silakan login kembali.' });
+  }
   const user = session.user;
 
   if (req.method === 'GET') {
