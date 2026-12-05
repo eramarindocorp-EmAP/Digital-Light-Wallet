@@ -96,9 +96,31 @@ For v2.1, configure a Vercel Environment Variable named `DLW_USERS_JSON` as a **
 
 Generate each password hash on a trusted local workstation:
 
+On Windows PowerShell, use the secure-input method below if the Node.js hidden-input prompt does not accept keyboard input. This displays a protected PowerShell password prompt and supplies the secret only to the one child process; it is removed from the PowerShell environment immediately afterward.
+
 ```powershell
-npm run user:hash
+$env:DLW_USER_ID = "owner"
+$env:DLW_USER_NAME = "Ir. Ferdynand Marthing"
+$env:DLW_USER_ROLE = "SYSTEM_OWNER"
+
+$securePassword = Read-Host "Password baru (minimal 12 karakter)" -AsSecureString
+$pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+
+try {
+    $env:DLW_USER_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+    npm run user:hash
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    Remove-Item Env:DLW_USER_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:DLW_USER_ID -ErrorAction SilentlyContinue
+    Remove-Item Env:DLW_USER_NAME -ErrorAction SilentlyContinue
+    Remove-Item Env:DLW_USER_ROLE -ErrorAction SilentlyContinue
+    $securePassword.Dispose()
+}
 ```
+
+Alternatively, run `npm run user:hash` in a terminal that supports Node.js TTY raw input.
 
 The utility prompts for User ID, display name, role, and a password entered without terminal echo. It prints one JSON account object containing a scrypt password hash. Add that object to the `DLW_USERS_JSON` array in Vercel. Do not commit account records, password hashes, or real credentials to GitHub.
 
