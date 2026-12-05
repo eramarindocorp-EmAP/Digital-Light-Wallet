@@ -145,3 +145,44 @@ test('wallet API blocks forbidden role actions before contacting Google Apps Scr
   assert.equal(res.body.code, 'ROLE_PERMISSION_DENIED');
 });
 
+
+test('role changes and account deactivation immediately invalidate existing sessions', () => {
+  const secret = 's'.repeat(64);
+  const user = account('FINANCE_MAKER', true);
+  const sessionToken = auth.createSession(secret, {
+    id: user.id,
+    username: user.username,
+    name: user.name,
+    role: user.role,
+    authMode: 'individual',
+  });
+  const session = auth.getSession({ headers: { cookie: 'dlw_session=' + encodeURIComponent(sessionToken) } }, secret);
+
+  setEnv({ DLW_SESSION_SECRET: secret, DLW_USERS_JSON: JSON.stringify([user]) });
+  assert.equal(auth.isSessionCurrent(session, auth.authConfig()), true);
+
+  const disabled = { ...user, active: false };
+  setEnv({ DLW_SESSION_SECRET: secret, DLW_USERS_JSON: JSON.stringify([disabled]) });
+  assert.equal(auth.isSessionCurrent(session, auth.authConfig()), false);
+
+  const changedRole = { ...user, role: 'VIEWER' };
+  setEnv({ DLW_SESSION_SECRET: secret, DLW_USERS_JSON: JSON.stringify([changedRole]) });
+  assert.equal(auth.isSessionCurrent(session, auth.authConfig()), false);
+});
+
+test('legacy shared-password sessions are invalidated after individual-user mode is enabled', () => {
+  const secret = 's'.repeat(64);
+  const legacyToken = auth.createSession(secret, {
+    id: 'legacy-owner',
+    username: 'legacy-owner',
+    name: 'Legacy Shared Account',
+    role: 'SYSTEM_OWNER',
+    authMode: 'legacy',
+  });
+  const legacySession = auth.getSession({ headers: { cookie: 'dlw_session=' + encodeURIComponent(legacyToken) } }, secret);
+  setEnv({
+    DLW_SESSION_SECRET: secret,
+    DLW_USERS_JSON: JSON.stringify([account('FINANCE_MAKER', true)]),
+  });
+  assert.equal(auth.isSessionCurrent(legacySession, auth.authConfig()), false);
+});
