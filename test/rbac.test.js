@@ -186,3 +186,27 @@ test('legacy shared-password sessions are invalidated after individual-user mode
   });
   assert.equal(auth.isSessionCurrent(legacySession, auth.authConfig()), false);
 });
+
+test('password hash utility accepts PowerShell secure-input environment mode', () => {
+  const { spawnSync } = require('node:child_process');
+  const path = require('node:path');
+  const fixturePassword = 'Test-only-Password-2026!';
+  const result = spawnSync(process.execPath, [
+    path.join(__dirname, '..', 'scripts', 'hash-user-password.js'),
+  ], {
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      DLW_USER_ID: 'owner',
+      DLW_USER_NAME: 'Test System Owner',
+      DLW_USER_ROLE: 'SYSTEM_OWNER',
+      DLW_USER_PASSWORD: fixturePassword,
+    },
+    timeout: 15000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /"username": "owner"/);
+  assert.match(result.stdout, /"role": "SYSTEM_OWNER"/);
+  assert.match(result.stdout, /"passwordHash": "scrypt\\$16384\\$8\\$1\\$/);
+  assert.equal(result.stdout.includes(fixturePassword), false);
+});
