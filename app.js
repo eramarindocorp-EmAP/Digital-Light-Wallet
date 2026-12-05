@@ -282,7 +282,7 @@ function renderTransactions() {
   $('#transaction-actions-header').hidden = !showActions;
   const filtered = sortedTransactions().filter((tx) => {
     const searchable = `${tx.category} ${tx.note || ''}`.toLowerCase();
-    return (!search || searchable.includes(searchable)) && (type === 'all' || tx.type === type) && (month === 'all' || monthKey(tx.date) === month);
+    return (!search || searchable.includes(search)) && (type === 'all' || tx.type === type) && (month === 'all' || monthKey(tx.date) === month);
   });
   $('#transaction-count').textContent = `${filtered.length} transaksi`;
   if (!filtered.length) {
