@@ -1,0 +1,43 @@
+name: Digital Light Wallet CI
+
+on:
+  push:
+    branches:
+      - main
+      - sync/v2.0.1
+      - feature/**
+  pull_request:
+    branches:
+      - main
+      - sync/v2.0.1
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Security and syntax tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run automated tests
+        run: npm test
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check api/login.js
+          node --check api/session.js
+          node --check api/logout.js
+          node --check api/wallet.js
+          node --check lib/auth.js
+          node --check lib/permissions.js
+          node --check scripts/hash-user-password.js
+          node --check doctor.js
