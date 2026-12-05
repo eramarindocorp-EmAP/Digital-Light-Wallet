@@ -1,6 +1,6 @@
 'use strict';
 
-const { authConfig, getSession } = require('../lib/auth');
+const { authConfig, getSession, isSessionCurrent } = require('../lib/auth');
 
 module.exports = function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -21,11 +21,12 @@ module.exports = function handler(req, res) {
   }
 
   const session = getSession(req, config.secret);
+  const current = isSessionCurrent(session, config);
   return res.status(200).json({
     loginRequired: true,
-    authenticated: Boolean(session),
+    authenticated: current,
     misconfigured: false,
     loginMode: config.mode,
-    user: session ? session.user : null,
+    user: current ? session.user : null,
   });
 };
