@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const auth = require('../lib/auth');
 
-const ENV_KEYS = ['DLW_ACCESS_PASSWORD', 'DLW_SESSION_SECRET', 'APPS_SCRIPT_URL', 'DLW_API_SECRET'];
+const ENV_KEYS = ['DLW_ACCESS_PASSWORD', 'DLW_SESSION_SECRET', 'DLW_USERS_JSON', 'APPS_SCRIPT_URL', 'DLW_API_SECRET'];
 const originalEnv = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 function setEnv(values = {}) {
   for (const key of ENV_KEYS) {

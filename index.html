@@ -17,10 +17,14 @@
       <span class="brand-mark auth-mark">DL</span>
       <p class="eyebrow">PRIVATE FINANCIAL WORKSPACE</p>
       <h1 id="auth-title">Digital Light Wallet</h1>
-      <p class="auth-copy">Masukkan password untuk membuka ruang keuangan pribadi Anda.</p>
+      <p class="auth-copy" id="auth-copy">Gunakan akun individual yang diberikan oleh administrator sistem.</p>
       <form id="login-form">
+        <div id="login-username-field">
+          <label for="login-username">User ID</label>
+          <input id="login-username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan User ID">
+        </div>
         <label for="login-password">Password akses</label>
-        <input id="login-password" type="password" autocomplete="current-password" minlength="16" placeholder="Masukkan password" required>
+        <input id="login-password" type="password" autocomplete="current-password" minlength="12" placeholder="Masukkan password" required>
         <button class="primary-button auth-submit" type="submit" id="login-button">Masuk ke wallet</button>
         <p class="auth-error" id="login-error" role="alert"></p>
       </form>
@@ -41,7 +45,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="privacy-icon">◆</span><div><strong>Keuangan lebih tertata</strong><p>Catat, pantau, dan evaluasi dengan bijak.</p></div></div>
-        <div class="sidebar-version">DIGITAL LIGHT WALLET <span>v2.0</span></div>
+        <div class="sidebar-version">DIGITAL LIGHT WALLET <span>v2.1</span></div>
       </div>
     </aside>
 
@@ -51,8 +55,9 @@
         <div class="breadcrumb"><span>Workspace</span><span class="crumb-sep">/</span><strong>Ikhtisar</strong></div>
         <div class="top-actions">
           <div class="connection-pill" id="connection-pill"><span class="status-dot"></span><span id="connection-label">Mode lokal</span></div>
+          <div class="account-chip" id="account-chip" hidden><span class="account-avatar">U</span><span><strong id="account-name">User</strong><small id="account-role">Role</small></span></div>
           <button class="icon-button" type="button" data-action="toggle-theme" aria-label="Ubah tema" title="Ubah tema">☼</button>
-          <button class="primary-button top-add" type="button" data-action="new-transaction"><span>＋</span> Tambah transaksi</button>
+          <button class="primary-button top-add" type="button" data-action="new-transaction" data-permission="create"><span>＋</span> Tambah transaksi</button>
         </div>
       </header>
 
@@ -76,7 +81,7 @@
             <div class="monthly-chart" id="monthly-chart" aria-label="Grafik arus kas enam bulan"></div>
           </article>
           <article class="panel budget-panel">
-            <div class="panel-heading"><div><p class="eyebrow">MONTHLY PLAN</p><h2>Anggaran bulanan</h2><p class="panel-subtitle">Jaga pengeluaran tetap terkendali.</p></div><button class="text-button" type="button" data-action="edit-budget">Ubah</button></div>
+            <div class="panel-heading"><div><p class="eyebrow">MONTHLY PLAN</p><h2>Anggaran bulanan</h2><p class="panel-subtitle">Jaga pengeluaran tetap terkendali.</p></div><button class="text-button" type="button" data-action="edit-budget" data-permission="manageBudget">Ubah</button></div>
             <div class="budget-amount"><strong id="budget-total">Rp5.000.000</strong><span>Target pengeluaran</span></div>
             <div class="budget-track"><span id="budget-progress"></span></div>
             <div class="budget-scale"><span id="budget-used">Rp0 digunakan</span><strong id="budget-percent">0%</strong></div>
@@ -90,9 +95,9 @@
         </section>
 
         <section class="panel all-transactions" id="transactions">
-          <div class="panel-heading transaction-heading"><div><p class="eyebrow">RECORDS</p><h2>Daftar transaksi</h2><p class="panel-subtitle">Kelola dan telusuri seluruh catatan keuangan.</p></div><div class="table-actions"><button class="secondary-button" type="button" data-action="export-csv">↓ <span>Ekspor CSV</span></button><button class="primary-button" type="button" data-action="new-transaction">＋ <span>Tambah transaksi</span></button></div></div>
+          <div class="panel-heading transaction-heading"><div><p class="eyebrow">RECORDS</p><h2>Daftar transaksi</h2><p class="panel-subtitle">Kelola dan telusuri seluruh catatan keuangan.</p></div><div class="table-actions"><button class="secondary-button" type="button" data-action="export-csv" data-permission="export">↓ <span>Ekspor CSV</span></button><button class="primary-button" type="button" data-action="new-transaction" data-permission="create">＋ <span>Tambah transaksi</span></button></div></div>
           <div class="filters"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Cari kategori atau keterangan..."></label><select id="type-filter" aria-label="Filter tipe"><option value="all">Semua tipe</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select><select id="month-filter" aria-label="Filter bulan"><option value="all">Semua tanggal</option></select></div>
-          <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>DESKRIPSI</th><th>KATEGORI</th><th>TIPE</th><th class="align-right">JUMLAH</th><th class="align-right">AKSI</th></tr></thead><tbody id="transaction-table"><tr><td colspan="6"><div class="table-empty">Belum ada data transaksi.</div></td></tr></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>DESKRIPSI</th><th>KATEGORI</th><th>TIPE</th><th class="align-right">JUMLAH</th><th class="align-right" id="transaction-actions-header">AKSI</th></tr></thead><tbody id="transaction-table"><tr><td colspan="6"><div class="table-empty">Belum ada data transaksi.</div></td></tr></tbody></table></div>
           <div class="table-footer"><span id="transaction-count">0 transaksi</span><span>Data ditampilkan berdasarkan catatan yang tersedia.</span></div>
         </section>
 
@@ -118,10 +123,10 @@
   <div class="modal-backdrop" id="settings-modal" hidden>
     <section class="modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
       <div class="modal-header"><div><p class="eyebrow">PREFERENCES</p><h2 id="settings-title">Pengaturan</h2></div><button class="icon-button close-button" type="button" data-action="close-settings" aria-label="Tutup">×</button></div>
-      <div class="settings-section" id="account-section" hidden><h3>Akses akun</h3><div class="settings-status"><span class="status-dot" style="background:#20a27d"></span><div><strong>Sesi terautentikasi</strong><p>Keluar setelah selesai menggunakan perangkat ini.</p></div><button class="secondary-button compact" type="button" data-action="logout">Keluar</button></div></div>
+      <div class="settings-section" id="account-section" hidden><h3>Akses akun</h3><div class="settings-status"><span class="status-dot" style="background:#20a27d"></span><div><strong id="settings-account-name">Sesi terautentikasi</strong><p id="settings-account-role">Role pengguna</p></div><button class="secondary-button compact" type="button" data-action="logout">Keluar</button></div><p class="settings-help" id="account-permission-note">Hak akses ditentukan oleh role akun.</p></div>
       <div class="settings-section"><h3>Status koneksi</h3><div class="settings-status"><span class="status-dot" id="settings-status-dot"></span><div><strong id="settings-mode-title">Mode lokal</strong><p id="settings-mode-description">Data disimpan pada browser/perangkat ini.</p></div><button class="secondary-button compact" type="button" data-action="test-connection">Tes koneksi</button></div><p class="settings-help">Untuk sinkronisasi cloud, deploy backend Google Apps Script dan atur variabel <code>APPS_SCRIPT_URL</code> serta <code>DLW_API_SECRET</code> di Vercel. Secret disimpan di server, bukan di browser.</p></div>
-      <div class="settings-section"><h3>Anggaran bulanan</h3><form id="budget-form" class="budget-edit-form"><label class="sr-only" for="budget-input">Target anggaran bulanan</label><div class="amount-input"><span>Rp</span><input id="budget-input" type="number" min="0" max="1000000000000" step="1" required></div><button class="primary-button" type="submit">Simpan</button></form></div>
-      <div class="settings-section"><h3>Cadangan data</h3><p class="settings-help">Ekspor data dalam format JSON untuk membuat salinan cadangan, atau impor cadangan dari file JSON yang pernah diekspor.</p><div class="backup-actions"><button class="secondary-button" type="button" data-action="export-json">↓ Ekspor backup JSON</button><button class="secondary-button" type="button" data-action="import-json">↑ Impor backup JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div>
+      <div class="settings-section"><h3>Anggaran bulanan</h3><form id="budget-form" class="budget-edit-form" data-permission="manageBudget"><label class="sr-only" for="budget-input">Target anggaran bulanan</label><div class="amount-input"><span>Rp</span><input id="budget-input" type="number" min="0" max="1000000000000" step="1" required></div><button class="primary-button" type="submit">Simpan</button></form></div>
+      <div class="settings-section"><h3>Cadangan data</h3><p class="settings-help">Ekspor data dalam format JSON untuk membuat salinan cadangan, atau impor cadangan dari file JSON yang pernah diekspor.</p><div class="backup-actions"><button class="secondary-button" type="button" data-action="export-json" data-permission="export">↓ Ekspor backup JSON</button><button class="secondary-button" type="button" data-action="import-json" data-permission="import">↑ Impor backup JSON</button><input id="import-file" type="file" accept="application/json,.json" hidden></div></div>
       <div class="modal-footer settings-footer"><button class="secondary-button" type="button" data-action="close-settings">Tutup</button></div>
     </section>
   </div>

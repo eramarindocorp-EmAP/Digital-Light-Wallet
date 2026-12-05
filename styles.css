@@ -6,3 +6,21 @@ body.dark{color-scheme:dark;--paper:#101d26;--white:#172832;--ink:#dce5e8;--line
 @media(max-width:390px){.connection-pill{font-size:0;gap:0}.connection-pill .status-dot{width:8px;height:8px}.summary-grid{grid-template-columns:1fr 1fr}.metric-value{font-size:16px}.welcome-row h1{font-size:19px}.today-chip{display:none}.page-content{padding-left:12px;padding-right:12px}}
 
 .auth-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 15%,#24495a 0,#102b3f 47%,#0b202e 100%)}.auth-screen[hidden],.app-shell[hidden]{display:none}.auth-card{width:min(100%,420px);padding:38px;background:#fff;border:1px solid rgba(255,255,255,.2);border-radius:18px;box-shadow:0 28px 80px rgba(0,0,0,.26)}.auth-mark{margin-bottom:24px}.auth-card h1{font-size:25px;letter-spacing:-.8px;color:#1d3442;margin:0}.auth-copy{font-size:11px;color:#84939a;line-height:1.6;margin:9px 0 24px}.auth-card form label{display:block;font-size:10px;font-weight:700;color:#526570;margin-bottom:8px}.auth-card input{width:100%;height:43px;border:1px solid #dfe6e9;border-radius:8px;padding:0 12px;font-size:12px;outline:0}.auth-card input:focus{border-color:#b99752;box-shadow:0 0 0 3px rgba(230,184,92,.14)}.auth-submit{width:100%;height:43px;margin-top:13px}.auth-error{font-size:10px;line-height:1.55;min-height:16px;color:#b54e4e;margin:10px 0 0}.auth-foot{font-size:9px;color:#9aa6ab;border-top:1px solid #edf0f1;padding-top:15px;margin:18px 0 0}@media(max-width:480px){.auth-card{padding:27px 22px}}
+
+
+/* v2.1 individual identity */
+.account-chip{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border:1px solid var(--line);border-radius:30px;background:#fff;min-width:0}
+.account-chip[hidden]{display:none}
+.account-avatar{display:grid;place-items:center;width:27px;height:27px;flex:0 0 auto;border-radius:50%;background:#e9f1f2;color:var(--navy);font-size:10px;font-weight:800}
+.account-chip strong,.account-chip small{display:block;max-width:126px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-chip strong{font-size:9px;color:#334b58}
+.account-chip small{font-size:8px;color:#87969d;margin-top:2px}
+#login-username-field{margin-bottom:13px}
+#login-username-field[hidden]{display:none}
+#login-username-field label{display:block;font-size:10px;font-weight:700;color:#526570;margin-bottom:8px}
+#login-username{width:100%;height:43px;border:1px solid #dfe6e9;border-radius:8px;padding:0 12px;font-size:12px;outline:0}
+#login-username:focus{border-color:#b99752;box-shadow:0 0 0 3px rgba(230,184,92,.14)}
+@media(max-width:760px){.account-chip{padding:4px 7px 4px 4px;gap:5px}.account-avatar{width:24px;height:24px}.account-chip strong{max-width:74px;font-size:8px}.account-chip small{font-size:7px}}
+body.dark .account-chip{background:#172832;border-color:#2a3c46}
+body.dark .account-chip strong{color:#e3ebee}
+body.dark #login-username{background:#fff;color:#40535e}
