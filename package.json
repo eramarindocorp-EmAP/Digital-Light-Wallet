@@ -1,8 +1,8 @@
 {
   "name": "digital-light-wallet",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "private": true,
-  "description": "Aplikasi pencatatan keuangan pribadi dengan frontend Vercel dan Google Sheets melalui Google Apps Script.",
+  "description": "Digital Light Wallet with individual identities, server-enforced role-based access, and Google Sheets cloud storage.",
   "scripts": {
     "start": "node deploy-all.js",
     "doctor": "node doctor.js",
@@ -14,7 +14,8 @@
     "gas:login": "npx --yes @google/clasp@latest login",
     "gas:push": "npx --yes @google/clasp@latest push",
     "vercel:deploy": "npx --yes vercel@latest --prod",
-    "test": "node --test"
+    "test": "node --test",
+    "user:hash": "node scripts/hash-user-password.js"
   },
   "engines": {
     "node": ">=18"
