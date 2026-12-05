@@ -108,7 +108,7 @@ test('individual login issues an identity-bound signed session', () => {
   assert.ok(!Object.prototype.hasOwnProperty.call(res.body.user, 'passwordHash'));
   assert.match(res.headers['set-cookie'], /HttpOnly/);
   const token = res.headers['set-cookie'].split(';')[0].split('=').slice(1).join('=');
-  const session = auth.getSession({ headers: { cookie: token } }, secret);
+  const session = auth.getSession({ headers: { cookie: 'dlw_session=' + token } }, secret);
   assert.equal(session.user.role, 'FINANCE_MAKER');
   assert.equal(session.user.permissions.includes('create'), true);
 });
