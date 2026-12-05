@@ -64,6 +64,28 @@ Jalankan `npm test` untuk menguji autentikasi, cookie sesi, pemeriksaan origin, 
 - Deployment, otorisasi Google, GitHub, dan Vercel harus dilakukan dari komputer serta akun pemilik proyek. Paket ini menyiapkan skrip dan konfigurasi, tetapi tidak menyimpan kredensial akun.
 
 
+
+
+### Safe synchronization commands (v2.1)
+
+Remote sync targets are now explicit. A bare `npm run sync` prints help and performs no remote action.
+
+Run only the current feature branch to GitHub:
+
+```powershell
+git switch feature/dlw-v2.1-individual-rbac
+git pull --ff-only
+npm run sync -- --github
+```
+
+Optional targets:
+- `npm run sync -- --gas`: push Apps Script source and update its configured deployment.
+- `npm run sync -- --preview`: create a Vercel Preview from the current branch after linking the existing Vercel project.
+- `npm run sync -- --all`: Apps Script + active Git branch + Vercel Preview.
+- `npm run sync -- --production`: Production deployment; use only after release approval.
+
+The GitHub sync preserves the currently checked-out branch. It blocks `main` and `sync/v2.0.1` unless `--allow-production` is explicitly provided. Never run the Production option while validating the v2.1 feature branch.
+
 ## v2.1 — Individual User & Role-Based Access Control (Preview)
 
 The v2.1 development branch introduces individual identities and server-enforced role permissions. Production v2.0.1 remains unchanged until this branch is reviewed, tested, and explicitly merged.
