@@ -123,7 +123,7 @@ test('inactive account and wrong individual password are rejected', () => {
 });
 
 test('wallet API blocks forbidden role actions before contacting Google Apps Script', async () => {
-  const user = account('AUDITOR');
+  const user = { ...account('AUDITOR'), id: 'auditor.one', username: 'auditor.one', name: 'Auditor' };
   const secret = 's'.repeat(64);
   setEnv({
     DLW_SESSION_SECRET: secret,
@@ -132,7 +132,7 @@ test('wallet API blocks forbidden role actions before contacting Google Apps Scr
     DLW_API_SECRET: 'a'.repeat(64),
   });
   const token = auth.createSession(secret, {
-    id: 'auditor-1', username: 'auditor.one', name: 'Auditor', role: 'AUDITOR', authMode: 'individual',
+    id: user.id, username: user.username, name: user.name, role: user.role, authMode: 'individual',
   });
   const handler = require('../api/wallet');
   const res = responseMock();
